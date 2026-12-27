@@ -312,13 +312,13 @@ function scelta(mio,{sf,disegna,giuste,sbagliate,frase,prima,dopo,scena,k}){
   if(!ok)S.querySelector('.eroe')?.parentNode.closest('[data-c="scena"]')?.classList.add('attesa');
    if(aiuto)S.querySelectorAll('.carta').forEach(c=>{if(giuste.includes(c.dataset.s)&&!presi.includes(c.dataset.s))c.classList.add('luce')})};
  const attendi=()=>{if(!errs)S.querySelectorAll('.carta').forEach(c=>c.classList.add('luce'));pronto=true;S.onclick=async e=>{const c=e.target.closest('.carta');if(!c||!pronto||mio!==giro)return;const s=c.dataset.s;if(presi.includes(s))return;pronto=false;S.onclick=null;
-  if(giuste.includes(s)){presi.push(s);nota(880,.25);
-   if(presi.length<giuste.length){mostra(false);await dici('due','si');if(mio!==giro)return;return attendi()}
+  if(giuste.includes(s)){presi.push(s);zittaVoce();nota(880,.25);
+   if(presi.length<giuste.length){mostra(false);attendi();return dici('due','si')}
    mostra(true);festa();F.textContent=FRASI.ok;F.className='si';if(scena){await botto(scena,k);if(mio!==giro)return}await dici('ok','si');if(mio!==giro)return;await dopo(mio);if(mio===giro)oltre();return}
   nota(160,.4,.16);const x=POSTI[lista.indexOf(s)];
   errs++;mostra(false,`<path d="M${x+106} 394l36 36m0 -36l-36 36" stroke="#c0141c" stroke-width="13" stroke-linecap="round"/>`,false,false,s);await dettoSbagliato();if(mio!==giro)return;
   mostra(false,usa(s,x),false,false,s);await dici('f_'+s,'no');if(mio!==giro)return;mostra(false,'',true);attendi();await dici('c_'+giuste.find(g=>!presi.includes(g)),'no');if(mio!==giro||!pronto)return;await dici(frase)}};
- mostra(false);(async()=>{if(window.__tocca){window.__tocca=0;const tre=()=>S.querySelectorAll('.carta');tre().forEach(c=>c.classList.add('luce'));await dici('t7');tre().forEach(c=>c.classList.remove('luce'));if(mio!==giro)return}await dici(frase);if(mio!==giro)return;if(prima){await dici(prima);if(mio!==giro)return}attendi()})()}
+ mostra(false);(async()=>{if(window.__tocca){window.__tocca=0;attendi();await dici('t7');if(mio!==giro||!pronto)return}else attendi();await dici(frase);if(mio!==giro||!pronto||!prima)return;await dici(prima)})()}
 async function guaio(mio,{q,i}){
  let primo=false;if(q===0&&i===0&&!localStorage.getItem('elementi-tut')){if(!await tutorial(mio))return;primo=true}
  const [scena,giuste,sbagliate]=G[q][i];
@@ -450,7 +450,7 @@ window.PREMIAZIONE=(badge,base)=>{zittaVoce();zittaMusica();const d=document.cre
  d.onclick=()=>{d.remove();window.EJ&&window.EJ.consegnaOra&&window.EJ.consegnaOra()};return true};
 /* ---- comandi ---- */
 const bm=$('muto');const icona=()=>bm.innerHTML='<svg viewBox="0 0 48 48" width="40" height="40"><path d="M6 18h9l12-10v32L15 30H6Z" fill="#FFC300" stroke="#2C2C2C" stroke-width="3"/>'+(muto?'<path d="M32 18l12 12m0-12L32 30" stroke="#c0141c" stroke-width="5"/>':'<path d="M33 16q8 8 0 16M38 11q13 13 0 26" fill="none" stroke="#2C2C2C" stroke-width="3"/>')+'</svg>';icona();
-bm.onclick=()=>{muto=!muto;localStorage.setItem('elementi-muto',muto?'1':'0');if(muto){voce&&voce.pause();zittaMusica()}else musica&&musica.play().catch(()=>{});icona()};
+bm.onclick=()=>{muto=!muto;localStorage.setItem('elementi-muto',muto?'1':'0');if(voce&&'muted' in voce)voce.muted=muto;else if(muto)voce&&voce.pause();if(muto)zittaMusica();else musica&&musica.play().catch(()=>{});icona()};
 $('stop').onclick=()=>{giro++;pronto=false;zittaVoce();zittaMusica();zittaBuffo();S.onclick=null;V.hidden=false;$('via').textContent='▶ Riprendi'};
 $('via').onclick=async()=>{ac=ac||new AudioContext();V.hidden=true;zittaMusica();suonaMusica();
  if(serveIntro){const mio=++giro;S.onclick=null;zittaBuffo();AV.innerHTML='';if(!await intro(mio))return;serveIntro=false;localStorage.setItem('elementi-intro','1')}gioca()};
